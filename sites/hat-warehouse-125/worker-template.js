@@ -33,7 +33,7 @@ export default {
     if (request.method === 'POST' && url.pathname === '/api/stock') {
       let stock;
       try { stock = await request.json(); } catch { return json({ error: 'Invalid JSON' }, 400); }
-      if (!stock || !stock.item === 'hat' || !['125', '115'].includes(stock.warehouse) ||
+      if (!stock || stock.item !== 'hat' || !['125', '115'].includes(stock.warehouse) ||
           !Number.isSafeInteger(stock.qty) || stock.qty < 0) return json({ error: 'Invalid stock total' }, 400);
       const saved = { item: stock.item, warehouse: stock.warehouse, qty: stock.qty, updatedAt: Date.now() };
       await env.BUCKET.put(`settings/stocks/${saved.item}-${saved.warehouse}.json`, JSON.stringify(saved), { httpMetadata: { contentType: 'application/json' } });
@@ -62,7 +62,7 @@ export default {
       let record;
       try { record = await request.json(); } catch { return json({ error: 'Invalid JSON' }, 400); }
       const item = record?.item || 'hat';
-      if (!record || !item === 'hat' || !['in', 'out'].includes(record.type) || !['stop', '275', 'shopee'].includes(record.dest) || !['125', '115'].includes(record.warehouse) ||
+      if (!record || item !== 'hat' || !['in', 'out'].includes(record.type) || !['stop', '275', 'shopee'].includes(record.dest) || !['125', '115'].includes(record.warehouse) ||
           !/^\d{4}-\d{2}-\d{2}$/.test(record.date) || !Number.isSafeInteger(record.qty) || record.qty < 1 ||
           (record.type === 'in' && record.dest !== 'stop') || (record.type === 'out' && record.dest === 'stop')) {
         return json({ error: 'Invalid record' }, 400);
@@ -111,7 +111,7 @@ export default {
       let record;
       try { record = await request.json(); } catch { return json({ error: 'Invalid JSON' }, 400); }
       const item = record?.item || 'hat';
-      if (!record || !item === 'hat' || !['in', 'out'].includes(record.type) || !['stop', '275', 'shopee'].includes(record.dest) || !['125', '115'].includes(record.warehouse) ||
+      if (!record || item !== 'hat' || !['in', 'out'].includes(record.type) || !['stop', '275', 'shopee'].includes(record.dest) || !['125', '115'].includes(record.warehouse) ||
           !/^\d{4}-\d{2}-\d{2}$/.test(record.date) || !Number.isSafeInteger(record.qty) || record.qty < 1 ||
           (record.type === 'in' && record.dest !== 'stop') || (record.type === 'out' && record.dest === 'stop')) return json({ error: 'Invalid record' }, 400);
       const previous = await object.json();
